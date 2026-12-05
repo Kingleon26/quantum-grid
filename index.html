@@ -207,6 +207,15 @@ async function createOnlineRoom(){
     detachRoom();
 
     const ref=db.ref('rooms/'+code);
+    const check = await ref.get();
+
+roomMessage(
+  'CHECK: '+code+
+  ' | DB: '+db.app.options.databaseURL+
+  ' | EXISTS: '+check.exists()
+);
+
+if(!check.exists()) return;
     const tx=await ref.transaction(v=>{
       if(!v) return;
       if(v.hostUid===currentUser.uid) return;

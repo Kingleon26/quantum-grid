@@ -193,14 +193,57 @@ async function createOnlineRoom(){
  if(!made)throw new Error('Could not create a room. Try again.');
  $('roomCodeInput').value=roomCode;roomMessage('Room '+roomCode+' created. Share this code and wait for Player O.');listenRoom();toast('ROOM CREATED');
  }catch(e){roomMessage(e.message||'Could not create room.');$('connectionState').textContent='ERROR';}
-}
-async function joinOnlineRoom(){
- try{await authReady;if(!currentUser)throw new Error('Sign-in unavailable');const code=$('roomCodeInput').value.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw new Error('Enter a valid 6-character room code.');
- detachRoom();const ref=db.ref('rooms/'+code);const tx=await ref.transaction(v=>{if(!v||v.hostUid===currentUser.uid||v.guestUid)return;v.guestUid=currentUser.uid;v.status='playing';return v});
- if(!tx.committed)throw new Error('Room not found or already full.');
- roomCode=code;roomRef=ref;mySymbol='O';roomMessage('Joined room '+code+'. You are Player O.');listenRoom();toast('ROOM JOINED');
- }catch(e){roomMessage(e.message||'Could not join room.');}
-}
+  }
+  async function joinOnlineRoom(){
+  try {
+    await authReady;
+    if(!currentUser) throw new Error('Sign-in unavailable');
+
+    const code=$('roomCodeInput').value.trim().toUpperCase();
+
+    if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))
+      throw new Error('Enter a valid 6-character room code.');
+
+    detachRoom();
+
+    const ref=db.ref('rooms/'+code);
+    const tx=await ref.transaction(v=>{
+      if(!v) return;
+      if(v.hostUid===currentUser.uid) return;
+      if(v.guestUid) return;
+
+      v.guestUid=currentUser.uid;
+      v.status='playing';
+      return v;
+    });
+
+    if(!tx.committed){
+      const data=tx.snapshot.val();
+
+      if(!data)
+        throw new Error('ROOM NOT FOUND: Check the code.');
+
+      if(data.hostUid===currentUser.uid)
+        throw new Error('SAME PLAYER: Host and guest IDs match.');
+
+      if(data.guestUid)
+        throw new Error('ROOM FULL: Another guest has joined.');
+
+      throw new Error('TRANSACTION REJECTED: Firebase did not accept the join.');
+    }
+
+    roomCode=code;
+    roomRef=ref;
+    mySymbol='O';
+
+    roomMessage('Joined room '+code+'. You are Player O.');
+    listenRoom();
+    toast('ROOM JOINED');
+
+  } catch(e) {
+    roomMessage('DIAGNOSTIC: '+(e.code||'')+' '+(e.message||String(e)));
+  }
+  }
 function listenRoom(){
  if(!roomRef)return;
  roomListener=snap=>{const data=snap.val();if(!data){roomMessage('Room no longer exists.');detachRoom();render();return}

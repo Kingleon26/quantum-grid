@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#07111f">
+<title>QUANTUM GRID — Tic-Tac-Toe</title>
+<style>
+:root{--bg:#07111f;--panel:#101e30;--panel2:#14263b;--cyan:#56e5f2;--violet:#b69cff;--gold:#ffd36e;--muted:#91a5bb;--text:#edf7ff;--line:#284158;--green:#72edb2;--red:#ff8296}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#1a3c58 0,#0a1929 40%,var(--bg) 75%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center;padding:18px 13px 28px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(#7ceeff 1px,transparent 1px);background-size:31px 31px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
+.app{width:min(100%,490px);position:relative}
+header{text-align:center;padding:10px 4px 18px}
+.eyebrow{font-size:10px;letter-spacing:4px;color:var(--cyan);font-weight:800}
+h1{font-size:clamp(29px,8vw,39px);letter-spacing:2px;margin:5px 0 0;font-weight:900;background:linear-gradient(90deg,#e9fbff,#65e9f2,#bba5ff);background-clip:text;color:transparent}
+.subtitle{color:var(--muted);font-size:12px;margin-top:3px;letter-spacing:.6px}
+.panel{background:linear-gradient(145deg,rgba(20,38,59,.96),rgba(10,24,40,.96));border:1px solid #29445c;border-radius:21px;padding:15px;box-shadow:0 15px 45px #0005;margin-bottom:13px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.status{font-size:12px;color:var(--muted)}
+.status strong{color:var(--cyan)}
+.pill{font-size:10px;padding:6px 9px;border:1px solid #35516b;border-radius:30px;color:#c5d8eb;white-space:nowrap}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+button,select{font:inherit}
+button{border:1px solid #35516b;background:#172b41;color:var(--text);border-radius:12px;padding:11px 10px;font-weight:700;font-size:12px;cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(110deg,#167e98,#5550a9);border:0;color:white}
+button.active{border-color:var(--cyan);box-shadow:inset 0 0 0 1px #56e5f255;color:var(--cyan)}
+select{background:#172b41;color:var(--text);border:1px solid #35516b;border-radius:10px;padding:9px;width:100%;font-size:12px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.field label{display:block;color:var(--muted);font-size:10px;margin:0 0 5px 2px;letter-spacing:.5px}
+.scoregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.score{background:#0b1a2a;border:1px solid #263e54;border-radius:13px;padding:9px 4px;text-align:center}
+.score b{display:block;font-size:22px}
+.score span{font-size:9px;letter-spacing:1px;color:var(--muted)}
+.score.x b{color:var(--cyan)}.score.o b{color:var(--violet)}.score.d b{color:var(--gold)}
+.boardwrap{padding:13px;background:linear-gradient(145deg,#0b1928,#12243a);border:1px solid #2b455d;border-radius:19px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;aspect-ratio:1}
+.cell{position:relative;border-radius:15px;border:1px solid #34516b;background:linear-gradient(145deg,#142b42,#0d1c2d);display:flex;align-items:center;justify-content:center;min-width:0;aspect-ratio:1;box-shadow:inset 0 0 20px #0003;font-size:clamp(40px,12vw,58px);font-weight:900;line-height:1}
+.cell:disabled{cursor:default;opacity:1}
+.cell.x{color:var(--cyan);text-shadow:0 0 18px #56e5f288}
+.cell.o{color:var(--violet);text-shadow:0 0 18px #b69cff88}
+.cell.win{border-color:var(--green);background:linear-gradient(145deg,#16433f,#123044);box-shadow:0 0 19px #72edb244,inset 0 0 18px #72edb222}
+.cell .symbol{transform:translateY(-1px)}
+.turnbar{display:flex;justify-content:space-between;align-items:center;margin:0 2px 11px}
+.turnname{font-size:13px;font-weight:800}
+.turnname.x{color:var(--cyan)}.turnname.o{color:var(--violet)}
+.turnhint{font-size:10px;color:var(--muted)}
+.analysis{margin-top:12px;padding:11px 12px;background:#0a1929;border:1px solid #263e54;border-radius:12px}
+.analysis-title{font-size:9px;color:var(--cyan);letter-spacing:1.7px;font-weight:900}
+#analysisText{font-size:11px;color:#c2d2e1;line-height:1.5;margin-top:4px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.smallnote{text-align:center;color:#71869d;font-size:9px;margin:13px 0 0;line-height:1.5}
+.hidden{display:none!important}input:focus{outline:1px solid var(--cyan)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:#e8faff;color:#082031;padding:10px 16px;border-radius:30px;font-size:12px;font-weight:800;opacity:0;transition:.2s;z-index:5;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:430px){.panel{padding:18px}.boardwrap{padding:15px}.cell{border-radius:17px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+  <div class="eyebrow">THE STRATEGY LAB • EXPERIMENT 001</div>
+  <h1>QUANTUM GRID</h1>
+  <div class="subtitle">TIC-TAC-TOE // THINK • PREDICT • WIN</div>
+</header>
+
+<section class="panel">
+  <div class="topline">
+    <div class="status">SYSTEM STATUS: <strong id="systemStatus">READY</strong></div>
+    <div class="pill">● OFFLINE ENGINE</div>
+  </div>
+  <div class="settings">
+    <div class="field"><label for="mode">GAME MODE</label>
+      <select id="mode"><option value="ai">Human vs AI</option><option value="local">Two players · same phone</option><option value="online">Online multiplayer · two phones</option></select>
+    </div>
+    <div class="field" id="difficultyField"><label for="difficulty">AI INTELLIGENCE</label>
+      <select id="difficulty"><option value="easy">Easy · Explorer</option><option value="medium" selected>Medium · Analyst</option><option value="hard">Hard · Quantum</option></select>
+    </div>
+  </div>
+  <div class="scoregrid">
+    <div class="score x"><b id="xScore">0</b><span>YOU / X</span></div>
+    <div class="score d"><b id="drawScore">0</b><span>DRAWS</span></div>
+    <div class="score o"><b id="oScore">0</b><span id="oLabel">AI / O</span></div>
+  </div>
+  <div class="turnbar">
+    <div><div class="turnname x" id="turnName">YOUR TURN · X</div><div class="turnhint" id="turnHint">Choose an empty cell</div></div>
+    <div class="pill" id="roundPill">ROUND 01</div>
+  </div>
+  <div class="boardwrap">
+    <div class="board" id="board" role="grid" aria-label="Tic Tac Toe board">
+      <button class="cell" data-i="0" aria-label="Cell 1"></button><button class="cell" data-i="1" aria-label="Cell 2"></button><button class="cell" data-i="2" aria-label="Cell 3"></button>
+      <button class="cell" data-i="3" aria-label="Cell 4"></button><button class="cell" data-i="4" aria-label="Cell 5"></button><button class="cell" data-i="5" aria-label="Cell 6"></button>
+      <button class="cell" data-i="6" aria-label="Cell 7"></button><button class="cell" data-i="7" aria-label="Cell 8"></button><button class="cell" data-i="8" aria-label="Cell 9"></button>
+    </div>
+  </div>
+  <div class="analysis">
+    <div class="analysis-title">◈ LAB ANALYSIS</div>
+    <div id="analysisText">The board is stable. Select a cell to begin the experiment.</div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="newRound">↻ NEW ROUND</button>
+    <button id="hintBtn">◎ ANALYZE MOVE</button>
+  </div>
+  <div class="controls">
+    <button id="resetStats">RESET STATISTICS</button>
+    <button id="soundBtn" class="active">SOUND: ON</button>
+  </div>
+  <p class="smallnote">QUANTUM GRID v2.0 • OFFLINE + ONLINE GAME ENGINE</p>
+</section>
+<section class="panel hidden" id="onlinePanel">
+  <div class="topline"><strong style="color:var(--cyan)">◈ ONLINE LINK</strong><span class="pill" id="connectionState">CONNECTING…</span></div>
+  <p class="smallnote" style="text-align:left;margin:8px 0 12px">Create a room and share its code with another player, or enter their code to join. Both phones need internet.</p>
+  <div class="controls">
+    <button class="primary" id="createRoom">CREATE ROOM</button>
+    <button id="leaveRoom">LEAVE ROOM</button>
+  </div>
+  <div class="field" style="margin-top:12px"><label for="roomCodeInput">ROOM CODE</label><input id="roomCodeInput" maxlength="6" autocapitalize="characters" placeholder="ENTER 6-CHAR CODE" style="width:100%;background:#172b41;color:var(--text);border:1px solid #35516b;border-radius:10px;padding:12px;font:inherit;text-transform:uppercase"></div>
+  <button id="joinRoom" style="width:100%;margin-top:8px">JOIN ROOM</button>
+  <div class="analysis" style="margin-top:12px"><div class="analysis-title">ROOM STATUS</div><div id="roomInfo" style="font-size:12px;color:#c2d2e1;margin-top:5px">Not connected to a room.</div></div>
+  <p class="smallnote">Never share private account passwords. A room code is only for joining this game.</p>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(()=>{
+const firebaseConfig = {
+  apiKey: "AIzaSyC-H2xo5Y7xT9Bwibu81TqfhgIRPKrMRyA",
+  authDomain: "tictactoe-online-59f62.firebaseapp.com",
+  databaseURL: "https://tictactoe-online-59f62-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "tictactoe-online-59f62",
+  storageBucket: "tictactoe-online-59f62.firebasestorage.app",
+  messagingSenderId: "746148961475",
+  appId: "1:746148961475:web:9a665936af526dfff61676",
+  measurementId: "G-K33R2F52HG"
+};
+let fbApp=null, db=null, currentUser=null, roomRef=null, roomCode='', mySymbol='', roomListener=null, previousRoomFinished=false;
+try { fbApp=firebase.initializeApp(firebaseConfig); db=firebase.database(); }
+catch(e) { console.error(e); }
+const authReady = fbApp ? firebase.auth().signInAnonymously().then(c=>{currentUser=c.user;$('connectionState').textContent='CONNECTED';}).catch(e=>{$('connectionState').textContent='AUTH ERROR';console.error(e);}) : Promise.reject(new Error('Firebase SDK unavailable'));
+
+const $=id=>document.getElementById(id);
+const cells=[...document.querySelectorAll('.cell')];
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board=Array(9).fill(''),turn='X',finished=false,round=1,sound=true,stats={x:0,o:0,d:0};
+try{const saved=JSON.parse(localStorage.getItem('quantumGridStats')||'{}');stats={...stats,...saved}}catch(e){}
+function save(){localStorage.setItem('quantumGridStats',JSON.stringify(stats))}
+function render(){
+ cells.forEach((c,i)=>{c.textContent=board[i];c.className='cell'+(board[i]?' '+board[i].toLowerCase():'');c.disabled=!!board[i]||finished||( $('mode').value==='ai'&&turn==='O')||($('mode').value==='online'&&( !roomRef || turn!==mySymbol || !$('roomInfo').textContent.includes('OPPONENT CONNECTED')));c.setAttribute('aria-label',`Cell ${i+1}${board[i]?' '+board[i]:''}`)});
+ $('xScore').textContent=stats.x;$('oScore').textContent=stats.o;$('drawScore').textContent=stats.d;
+ $('xScore').parentElement.querySelector('span').textContent=$('mode').value==='online'?'PLAYER X':'YOU / X';$('oLabel').textContent=$('mode').value==='ai'?'AI / O':$('mode').value==='online'?'PLAYER O':'PLAYER 2 / O';
+ $('roundPill').textContent='ROUND '+String(round).padStart(2,'0');
+ $('difficultyField').classList.toggle('hidden',$('mode').value!=='ai');$('onlinePanel').classList.toggle('hidden',$('mode').value!=='online');
+ $('turnName').textContent=finished?'EXPERIMENT COMPLETE':(turn==='X'?'YOUR TURN · X':($('mode').value==='ai'?'AI THINKING · O':$('mode').value==='online'?'OPPONENT TURN · O':'PLAYER 2 TURN · O'));
+ $('turnName').className='turnname '+turn.toLowerCase();
+ $('turnHint').textContent=finished?'Start a new round to play again':(turn==='X'?'Choose an empty cell':$('mode').value==='ai'?'The AI is evaluating the board':'Choose an empty cell');
+}
+function say(t){$('analysisText').textContent=t}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1600)}
+function beep(freq=500,dur=.07){if(!sound)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.06,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur);o.onended=()=>ctx.close()}catch(e){}}
+function winner(b){for(const line of lines){const [a,c,d]=line;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return {player:b[a],line}}return null}
+function endCheck(){
+ const w=winner(board);
+ if(w){finished=true;w.line.forEach(i=>cells[i].classList.add('win'));if(w.player==='X'){stats.x++;say('Victory! Your three marks formed a complete line. Excellent pattern recognition.');toast('EXPERIMENT SUCCESSFUL · YOU WIN');beep(760,.18)}else{stats.o++;say($('mode').value==='ai'?'The AI completed a winning line. Study the pattern and try another strategy.':'Player 2 completed the winning pattern.');toast($('mode').value==='ai'?'AI WINS THIS ROUND':'PLAYER 2 WINS');beep(250,.18)}save();render();$('systemStatus').textContent='ROUND COMPLETE';return true}
+ if(board.every(Boolean)){finished=true;stats.d++;say('Stable equilibrium: neither player completed a line. The experiment ends in a draw.');toast('DRAW · PERFECTLY BALANCED');save();render();$('systemStatus').textContent='EQUILIBRIUM';return true}
+ return false;
+}
+function play(i){if($('mode').value==='online'){onlineMove(i);return}if(finished||board[i]||($('mode').value==='ai'&&turn==='O'))return;board[i]=turn;beep(turn==='X'?620:420);if(endCheck())return;turn=turn==='X'?'O':'X';render();if($('mode').value==='ai'&&turn==='O')setTimeout(aiMove,420);else say('Move recorded. Look for a line of three, and watch for your opponent’s threats.')}
+function aiMove(){if(finished)return;const level=$('difficulty').value;let move;
+ if(level==='easy'){const empties=board.map((v,i)=>v?null:i).filter(v=>v!==null);move=empties[Math.floor(Math.random()*empties.length)]}
+ else if(level==='medium'){move=winningMove('O');if(move==null)move=winningMove('X');if(move==null&& !board[4])move=4;if(move==null)move=randomCornerOrSide()}
+ else{move=bestMove(board,'O')}
+ if(move==null)return;board[move]='O';beep(390,.08);if(endCheck())return;turn='X';render();say(level==='hard'?'Quantum AI selected the strongest available move using a full game-tree search.':'The AI has made its move. Find the best response.')}
+function winningMove(p){for(let i=0;i<9;i++)if(!board[i]){board[i]=p;const w=winner(board);board[i]='';if(w)return i}return null}
+function randomCornerOrSide(){const pool=[0,2,6,8,1,3,5,7].filter(i=>!board[i]);return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
+function bestMove(b,p){let best=-Infinity,choice=null;for(let i=0;i<9;i++)if(!b[i]){b[i]=p;const score=minimax(b,0,false);b[i]='';if(score>best){best=score;choice=i}}return choice}
+function minimax(b,depth,isMax){const w=winner(b);if(w)return w.player==='O'?10-depth:depth-10;if(b.every(Boolean))return 0;if(isMax){let v=-Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]='O';v=Math.max(v,minimax(b,depth+1,false));b[i]=''}return v}else{let v=Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]='X';v=Math.min(v,minimax(b,depth+1,true));b[i]=''}return v}}
+function resetRound(){board=Array(9).fill('');turn='X';finished=false;round++;$('systemStatus').textContent='READY';say('New experiment initialized. X moves first.');render();beep(520)}
+function analyze(){if(finished){say('This round is complete. Start a new round to continue.');return}if($('mode').value==='ai'&&turn==='O'){say('The AI is calculating. Wait for its move.');return}const win=winningMove('X');if(win!==null){say(`Opportunity detected: cell ${win+1} completes your line of three. Play there!`);cells[win].style.borderColor='var(--green)';setTimeout(()=>cells[win].style.borderColor='',1300);beep(800);return}const block=winningMove('O');if(block!==null){say(`Threat detected: your opponent could win at cell ${block+1}. Consider blocking that position.`);cells[block].style.borderColor='var(--red)';setTimeout(()=>cells[block].style.borderColor='',1300);beep(300);return}const empty=board.filter(v=>!v).length;say(empty===9?'The board is clear. A centre or corner opening gives useful options.':`No immediate win or loss detected. ${empty} empty cells remain. Build two possible winning lines when you can.`);beep(560)}
+
+function roomMessage(t){$('roomInfo').textContent=t}
+function randomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+function calcOutcome(b){const w=winner(b);if(w)return {finished:true,winner:w.player};if(b.every(Boolean))return {finished:true,winner:'D'};return {finished:false,winner:null}}
+function detachRoom(){if(roomRef&&roomListener)roomRef.off('value',roomListener);roomRef=null;roomListener=null;roomCode='';mySymbol='';previousRoomFinished=false}
+async function createOnlineRoom(){
+ try{await authReady;if(!currentUser)throw new Error('Sign-in unavailable');detachRoom();$('connectionState').textContent='CREATING…';
+ let made=false;
+ for(let n=0;n<8&&!made;n++){const code=randomCode(),ref=db.ref('rooms/'+code);const tx=await ref.transaction(v=>v===null?{hostUid:currentUser.uid,guestUid:null,status:'waiting',board:Array(9).fill(''),turn:'X',finished:false,winner:null,createdAt:firebase.database.ServerValue.TIMESTAMP}:undefined);
+ if(tx.committed){roomCode=code;roomRef=ref;mySymbol='X';made=true}}
+ if(!made)throw new Error('Could not create a room. Try again.');
+ $('roomCodeInput').value=roomCode;roomMessage('Room '+roomCode+' created. Share this code and wait for Player O.');listenRoom();toast('ROOM CREATED');
+ }catch(e){roomMessage(e.message||'Could not create room.');$('connectionState').textContent='ERROR';}
+}
+async function joinOnlineRoom(){
+ try{
+  await authReady;
+  if(!currentUser)throw new Error('Sign-in unavailable');
+  const code=$('roomCodeInput').value.trim().toUpperCase();
+  if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw new Error('Enter a valid 6-character room code.');
+  roomMessage('Looking for room '+code+'…');
+  const ref=db.ref('rooms/'+code);
+  /* 1) Read the room from the server first, so we can give an exact reason on failure */
+  const snap=await ref.once('value');
+  if(!snap.exists())throw new Error('ROOM NOT FOUND: '+code);
+  const room=snap.val();
+  if(room.hostUid===currentUser.uid)throw new Error('SAME PLAYER: you created this room. Join it from a different phone.');
+  if(room.guestUid)throw new Error('ROOM FULL: '+code);
+  /* 2) Claim the guest seat atomically.
+        IMPORTANT: on its first run a transaction receives null when this client has no cached copy of the room.
+        Returning undefined for null aborts the transaction immediately, so we return null instead: the SDK then
+        sends the write, the server rejects the stale guess, and the handler is re-run with the real room data. */
+  const tx=await ref.transaction(v=>{
+   if(v===null)return v;
+   if(v.hostUid===currentUser.uid)return;
+   if(v.guestUid)return;
+   v.guestUid=currentUser.uid;v.status='playing';return v;
+  });
+  const val=tx.snapshot&&tx.snapshot.val();
+  if(!tx.committed||!val||val.guestUid!==currentUser.uid)throw new Error('ROOM FULL OR CHANGED: '+code+' could not be joined.');
+  /* 3) Success: only now leave any previous room and start listening */
+  detachRoom();
+  roomCode=code;roomRef=ref;mySymbol='O';
+  roomMessage('Joined room '+code+'. You are Player O.');listenRoom();toast('ROOM JOINED');
+ }catch(e){
+  const m=String((e&&e.message)||'');
+  if((e&&e.code==='PERMISSION_DENIED')||/permission_denied/i.test(m))roomMessage('PERMISSION DENIED: the room is full, or the Firebase rules rejected this request.');
+  else roomMessage(m||'Could not join room.');
+  console.error('joinOnlineRoom',e);
+ }
+}
+function listenRoom(){
+ if(!roomRef)return;
+ roomListener=snap=>{const data=snap.val();if(!data){roomMessage('Room no longer exists.');detachRoom();render();return}
+ const wasFinished=previousRoomFinished;board=Array.isArray(data.board)?data.board:Array(9).fill('');turn=data.turn||'X';finished=!!data.finished;
+ const opponent=!!data.guestUid;
+ roomMessage('CODE: '+roomCode+' · YOU ARE '+mySymbol+(opponent?' · OPPONENT CONNECTED':' · WAITING FOR OPPONENT'));
+ $('connectionState').textContent=opponent?'IN ROOM':'WAITING';
+ $('systemStatus').textContent=opponent?'ONLINE':'WAITING';
+ if(finished&&!wasFinished){if(data.winner==='D')stats.d++;else if(data.winner==='X')stats.x++;else stats.o++;save();say(data.winner==='D'?'Online round ended in a draw.':'Online round complete. '+(data.winner===mySymbol?'You won!':'Your opponent won!'))}
+ previousRoomFinished=finished;
+ if(finished){const w=winner(board);if(w)w.line.forEach(i=>cells[i].classList.add('win'))}
+ render();
+ };
+ roomRef.on('value',roomListener,err=>{roomMessage('Connection error: '+err.message);});
+}
+async function onlineMove(i){
+ if(!roomRef||!mySymbol||finished||turn!==mySymbol||board[i])return;
+ try{const tx=await roomRef.transaction(data=>{if(!data||data.status!=='playing'||data.finished||data.turn!==mySymbol||data.board[i])return;
+ data.board[i]=mySymbol;const outcome=calcOutcome(data.board);data.finished=outcome.finished;data.winner=outcome.winner;if(!data.finished)data.turn=mySymbol==='X'?'O':'X';return data});
+ if(!tx.committed)toast('MOVE NOT ACCEPTED');else beep(mySymbol==='X'?620:420);
+ }catch(e){toast('NETWORK ERROR');}
+}
+async function leaveOnlineRoom(){detachRoom();board=Array(9).fill('');turn='X';finished=false;$('connectionState').textContent='CONNECTED';$('systemStatus').textContent='READY';roomMessage('You left the room.');render()}
+async function onlineNewRound(){
+ if(!roomRef||mySymbol!=='X'){toast('Only the room creator can start a new round.');return}
+ try{const tx=await roomRef.transaction(data=>{if(!data||!data.guestUid)return;data.board=Array(9).fill('');data.turn='X';data.finished=false;data.winner=null;data.status='playing';return data});if(tx.committed){round++;say('New online round started. Player X moves first.')}else toast('Wait for the other player first.')}catch(e){toast('NETWORK ERROR')}
+}
+
+cells.forEach(c=>c.addEventListener('click',()=>play(Number(c.dataset.i))));
+$('newRound').addEventListener('click',()=>{$('mode').value==='online'?onlineNewRound():resetRound()});
+$('hintBtn').addEventListener('click',analyze);
+$('mode').addEventListener('change',()=>{if($('mode').value!=='online'&&roomRef)leaveOnlineRoom();round=0;resetRound();$('xScore').parentElement.querySelector('span').textContent=$('mode').value==='online'?'PLAYER X':'YOU / X';$('oLabel').textContent=$('mode').value==='ai'?'AI / O':$('mode').value==='online'?'PLAYER O':'PLAYER 2 / O';});
+$('difficulty').addEventListener('change',()=>say('AI intelligence updated. The new level applies to the next AI move.'));
+$('resetStats').addEventListener('click',()=>{if(confirm('Reset all saved statistics?')){stats={x:0,o:0,d:0};save();render();toast('STATISTICS RESET')}});
+$('soundBtn').addEventListener('click',()=>{sound=!sound;$('soundBtn').textContent='SOUND: '+(sound?'ON':'OFF');$('soundBtn').classList.toggle('active',sound);if(sound)beep()});
+$('createRoom').addEventListener('click',createOnlineRoom);
+$('joinRoom').addEventListener('click',joinOnlineRoom);
+$('leaveRoom').addEventListener('click',leaveOnlineRoom);
+if(!fbApp){$('connectionState').textContent='SDK ERROR';roomMessage('Firebase could not load. Check your internet connection.')}
+else authReady.catch(()=>{});
+render();
+})();
+</script>
+</body>
+</html>
